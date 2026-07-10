@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: api
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5434/jobqueue}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        acks: ${SPRING_KAFKA_PRODUCER_ACKS:all}
+        enable.idempotence: ${SPRING_KAFKA_PRODUCER_IDEMPOTENCE:true}
+
+jobqueue:
+  kafka:
+    partitions: ${JOBQUEUE_KAFKA_PARTITIONS:1}
+    replication-factor: ${JOBQUEUE_KAFKA_REPLICATION_FACTOR:1}
+
+server:
+  port: ${SERVER_PORT:8080}

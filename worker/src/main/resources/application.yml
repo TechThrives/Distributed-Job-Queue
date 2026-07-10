@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: worker
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5434/jobqueue}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:job-workers}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.jobqueue.common.dto
+        auto.offset.reset: ${SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET:earliest}
+        enable.auto.commit: ${SPRING_KAFKA_CONSUMER_ENABLE_AUTO_COMMIT:false}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        acks: ${SPRING_KAFKA_PRODUCER_ACKS:all}
+        enable.idempotence: ${SPRING_KAFKA_PRODUCER_IDEMPOTENCE:true}
+    listener:
+      ack-mode: ${SPRING_KAFKA_LISTENER_ACK_MODE:record}
+
+server:
+  port: ${SERVER_PORT:0}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:health,info}
